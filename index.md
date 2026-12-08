@@ -29,7 +29,7 @@ License
 |-------|--------|------|-------------------|-------------------|-----------|------------------------|------------|------------------|
 | PICO (our tool)| +++ | +++ | +++ | +++ | ++ | +++ | ++ | +++ |
 | CRANK-MS | + | No | No | No | No | No | + | + |
-| SPARSENN | + | No | No | + | No | No | + | - |
+| SPARSENN (meta_matching_tool) | + | No | No | + | No | No | + | - |
 | AutoXAIOmics | No | No | No | No | +++ | + | No | + |
 | MetaboAnalyst | - | - | + | ++ | - | - | +++ | +++ |
 | ExplainerDashboard | No | + | - | - | - | - | + | ++ |
