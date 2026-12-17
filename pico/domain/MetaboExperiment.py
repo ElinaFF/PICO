@@ -458,6 +458,10 @@ class MetaboExperiment:
 
         # When set n_processes is set to -1, all processors are used.
         n_processes = -1 if self._activate_multithreading else DEFAULT_NJOB
+
+        # Translate the design's on/off switch into the value sklearn expects
+        use_class_weight = self.classification_designs[classification_design_name].get_use_class_weight()
+        class_weight = "balanced" if use_class_weight else None
         
         try :
             # Try to access split[TRAIN_FOLDS_GROUPS] to check if pairing is required and train accordingly
@@ -470,7 +474,8 @@ class MetaboExperiment:
                 cv_algorithm_config,
                 n_processes,
                 seed=split_index,
-                folds_groups=folds_groups
+                folds_groups=folds_groups,
+                class_weight=class_weight
             )
         except IndexError:
             # If pairing not required, TRAIN_FOLDS_GROUPS will be out of range
@@ -481,7 +486,8 @@ class MetaboExperiment:
                 cv_algorithm_constructor,
                 cv_algorithm_config,
                 n_processes,
-                seed=split_index
+                seed=split_index,
+                class_weight=class_weight
             )
         y_train_pred = best_model.predict(x_train)
         y_test_pred = best_model.predict(x_test)
@@ -721,6 +727,19 @@ class MetaboExperiment:
         if classification_design_name not in self.classification_designs:
             raise ValueError("Classification design name not found")
         self.classification_designs[classification_design_name].set_balance_correction(balance_correction)
+
+    def get_use_class_weight_for_all_experiment(self) -> dict:
+        use_class_weight = {}
+        for classification_design_name in self.classification_designs:
+            use_class_weight[classification_design_name] = \
+                self.classification_designs[classification_design_name].get_use_class_weight()
+        return use_class_weight
+
+    def set_use_class_weight_for_experiment(self, classification_design_name: str, use_class_weight: bool) -> None:
+        if classification_design_name not in self.classification_designs:
+            raise ValueError("Classification design name not found")
+        self.classification_designs[classification_design_name].set_use_class_weight(use_class_weight)
+
 
     def display_splits(self) -> None:
         """

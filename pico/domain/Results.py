@@ -313,7 +313,6 @@ class Results:
             mean_all,
             std_all
         ) = self._aggregate_features_info()
-        # print("--> aggregating done, importances : {}".format(importance_or_usage_or_))
 
         d = {
             "features": features,

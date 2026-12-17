@@ -85,7 +85,7 @@ class SplitGroup:
                 X_train, X_test, y_train, y_test = train_test_split(ids, labels, test_size=train_test_proportion,
                                                                     random_state=split_index, stratify=labels)
                 if balance_correction > 0:
-                    X_train, y_train = Utils.remove_random_samples_from_class(X_train,
+                    X_train, y_train, _ = Utils.remove_random_samples_from_class(X_train,
                                                                             y_train,
                                                                             balance_correction,
                                                                             classes_repartition)

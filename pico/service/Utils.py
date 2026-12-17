@@ -101,9 +101,7 @@ def retrieve_data_from_sample_name(names_list, dataframe):
     for n in names_list:
         d = dataframe.loc[n, :]
         data_list.append(d.tolist())
-    # print("data list : {}".format(data_list[0]))
     print("data from name retrieved")
-    # print("data 2nd element : {}".format(data_list[1]))
     return data_list
 
 
@@ -448,14 +446,11 @@ def get_closest_integer_steps(slider_size):
 
 
 def remove_random_samples_from_class(X: pd.Series, y: List[str], balance_correction: int,
-                                     classes_repartition: dict, pairing_id: Union[List[str],None] = None, seed: int = 42)-> Tuple[pd.Series, list]:
+                                     classes_repartition: dict, pairing_id: Union[List[str],None] = None, seed: int = 42)-> Tuple[pd.Series, list, Union[list, None]]:
     """
     Function to adjust proportion between classes, to make it more balanced, or as balanced as possible
     Supposed to be provided by user (how much to adjust)
     """
-    print("--- debugging ---")
-    print("y : ", y)
-    print("---- debug end ---")
 
     if pairing_id is not None:
         samples_ids_and_targets = pd.DataFrame({"id": X, "final_classes": y, "pairing_id": pairing_id})
@@ -504,4 +499,5 @@ def remove_random_samples_from_class(X: pd.Series, y: List[str], balance_correct
     ids_to_remove = np.random.choice(class_A_lines.index, int(number_of_samples_to_remove), replace=False)
     samples_ids_and_targets = samples_ids_and_targets.drop(ids_to_remove)
 
-    return samples_ids_and_targets["id"], samples_ids_and_targets["final_classes"].tolist(), samples_ids_and_targets["pairing_id"].tolist()
+    pairing = samples_ids_and_targets["pairing_id"].tolist() if pairing_id is not None else None
+    return samples_ids_and_targets["id"], samples_ids_and_targets["final_classes"].tolist(), pairing

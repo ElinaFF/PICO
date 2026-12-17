@@ -392,6 +392,13 @@ class Controller:
     def set_balance_correction_for_experiment(self, classification_design_name: str, balance_correction: int) -> None:
         self._metabo_experiment.set_balance_correction_for_experiment(classification_design_name, balance_correction)
 
+    def get_use_class_weight_for_all_experiment(self) -> dict:
+        return self._metabo_experiment.get_use_class_weight_for_all_experiment()
+
+    def set_use_class_weight_for_experiment(self, classification_design_name: str, use_class_weight: bool) -> None:
+        self._metabo_experiment.set_use_class_weight_for_experiment(classification_design_name, use_class_weight)
+    
+    
     def display_splits(self) -> None:
         """
         Display the classes repartition for each split of each classification design.

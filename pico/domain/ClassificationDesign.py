@@ -14,6 +14,7 @@ class ClassificationDesign:
         self.design_Results: dict = {}
         self._is_done: bool = False
         self._balance_correction: int = 0
+        self._use_class_weight: bool = False
 
     def get_is_done(self) -> bool:
         """
@@ -31,6 +32,13 @@ class ClassificationDesign:
         if balance_correction < 0:
             raise ValueError("Balance correction cannot be negative")
         self._balance_correction = balance_correction
+
+    def get_use_class_weight(self) -> bool:
+        # getattr: designs pickled in older saves don't have the attribute
+        return getattr(self, "_use_class_weight", False)
+
+    def set_use_class_weight(self, use_class_weight: bool) -> None:
+        self._use_class_weight = bool(use_class_weight)
 
     def set_split_parameter_and_compute_splits(self, train_test_proportion: float, number_of_splits: int,
                                                metadata: MetaData, pairing_column: str, uniq_sample_id: List[str],

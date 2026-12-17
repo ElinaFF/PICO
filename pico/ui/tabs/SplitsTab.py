@@ -1094,6 +1094,8 @@ class SplitsTab(MetaTab):
             if global_classes_repartition is None:
                 return dash.no_update
 
+            class_weight_states = self.metabo_controller.get_use_class_weight_for_all_experiment()
+
             sliders = []
             for classes_name, classes_repartition in global_classes_repartition.items():
                 if len(classes_repartition) > 2:
@@ -1104,6 +1106,12 @@ class SplitsTab(MetaTab):
                 class_a_repartition = math.floor(classes_repartition[keys[0]] / total * 100)
                 class_b_repartition = math.ceil(classes_repartition[keys[1]] / total * 100)
 
+                class_weight_switch = dbc.Switch(
+                    id={"type": "class_weight_switch", "index": classes_name},
+                    label="Class weighting (class_weight='balanced', for algorithms that support it)",
+                    value=class_weight_states[classes_name],
+                )
+                
                 if class_a_repartition == class_b_repartition:
                     sliders.append(
                         html.Div(
@@ -1144,6 +1152,7 @@ class SplitsTab(MetaTab):
                                 value=0,
                                 marks=marks
                             ),
+                            class_weight_switch
                         ]
                     )
                 )
@@ -1164,6 +1173,22 @@ class SplitsTab(MetaTab):
                 return dash.no_update
 
             self.metabo_controller.set_balance_correction_for_experiment(id["index"], value)
+            return value
+
+        @self.app.callback(
+            Output({"type": "class_weight_switch", "index": MATCH}, "value"),
+            Input({"type": "class_weight_switch", "index": MATCH}, "value"),
+            State({"type": "class_weight_switch", "index": MATCH}, "id"),
+        )
+        @log_exceptions(self._logger)
+        def update_class_weight_switch(value, id):
+            """
+            Store the class weighting on/off state of the classification design whose switch was toggled.
+            """
+            if value is None:
+                return dash.no_update
+
+            self.metabo_controller.set_use_class_weight_for_experiment(id["index"], bool(value))
             return value
 
         @self.app.callback(

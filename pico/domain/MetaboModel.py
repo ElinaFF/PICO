@@ -21,13 +21,19 @@ class MetaboModel:
         cv_algorithms: sklearn.model_selection,
         cv_algorithm_config,
         number_of_processes: int, seed: int,
-        folds_groups: Union[List[str],None] = None
+        folds_groups: Union[List[str],None] = None,
+        class_weight: Union[str, None] = None
     ) -> sklearn:
+
+        estimator_params = {"random_state": seed}
+        if class_weight is not None and "class_weight" in self.model().get_params():
+            estimator_params["class_weight"] = class_weight
+        estimator = self.model(**estimator_params)
         
         if folds_groups is not None:
             if cv_algorithms == RandomizedSearchCV:
                 search = cv_algorithms(
-                    self.model(random_state=seed),
+                    estimator,
                     self.grid_search_param,
                     cv=StratifiedGroupKFold(n_splits=folds, shuffle=True, random_state=seed),
                     random_state=seed,
@@ -36,7 +42,7 @@ class MetaboModel:
                 )
             else:
                 search = cv_algorithms(
-                    self.model(random_state=seed),
+                    estimator,
                     self.grid_search_param,
                     cv=StratifiedGroupKFold(n_splits=folds, shuffle=True, random_state=seed),
                     n_jobs=number_of_processes,
@@ -51,7 +57,7 @@ class MetaboModel:
         else:
             if cv_algorithms == RandomizedSearchCV:
                 search = cv_algorithms(
-                    self.model(random_state=seed),
+                    estimator,
                     self.grid_search_param,
                     cv=folds,
                     random_state=seed,
@@ -60,7 +66,7 @@ class MetaboModel:
                 )
             else:
                 search = cv_algorithms(
-                    self.model(random_state=seed),
+                    estimator,
                     self.grid_search_param,
                     cv=folds,
                     n_jobs=number_of_processes,
