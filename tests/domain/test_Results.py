@@ -70,4 +70,6 @@ def test_givenModelResults_whenAddResults_thenReturnNoThrow(input_results):
         "0",
         SAMPLES_ID[10:],
         SAMPLES_ID[:10],
+        DATAMATRIX_DATAFRAME[10:],   # X_train
+        DATAMATRIX_DATAFRAME[:10],   # X_test
     )
