@@ -342,6 +342,7 @@ class ResultsTab(MetaTab):
             className="table_features",
             children=[
                 html.H6("Metrics table : mean(std)"),
+                html.Small(id="info_SCM_ROCAUC", className="text-muted"),
                 dcc.Loading(
                     id="loading_metrics_table",
                     children=html.Div(id="metrics_score_table", children=""),
@@ -379,7 +380,7 @@ class ResultsTab(MetaTab):
         ___featuresTable = html.Div(
             className="table_features",
             children=[
-                html.H6("Top 10 features sorted by importance"),
+                html.H6("Top 10 features sorted by importance, means & stds"),
                 dbc.Button(
                     "Export",
                     color="primary",
@@ -896,7 +897,9 @@ class ResultsTab(MetaTab):
 
         @self.app.callback(
             [
-                Output("metrics_score_table", "children")
+                Output("metrics_score_table", "children"),
+                Output("info_SCM_ROCAUC", "children"),
+                Output("info_SCM_ROCAUC", "style")
             ],
             [
                 Input("load_ML_results_button", "n_clicks")
@@ -913,7 +916,13 @@ class ResultsTab(MetaTab):
             
             df = self.r[design_name][algo].results["metrics_table"]
             table = dbc.Table.from_dataframe(df, borderless=True)
-            return [table]
+
+            if algo == "SCM":
+                warn = "As the SCM does not support probabilistic predictions, ROC AUC uses hard predictions instead."
+                return [table], warn, {"visibility": "visible"}
+            else:
+                return [table], "", {"visibility": "hidden"}
+            
 
 
         @self.app.callback(
@@ -941,7 +950,7 @@ class ResultsTab(MetaTab):
             for i, line in enumerate(cm):
                 text_mat.append([])
                 for j, col in enumerate(line):
-                    text_mat[i].append(str(col))
+                    text_mat[i].append(str(round(col*100,2))+"%")
 
             hps = self.r[design_name][algo].results[split]["hyperparameters"]
 
@@ -972,7 +981,14 @@ class ResultsTab(MetaTab):
             df = df.sort_values(by="importance_usage", ascending=False)
             df = df.round(4)
 
-            return dbc.Table.from_dataframe(df.iloc[:10, :], borderless=True)
+            output_df = df.iloc[:10, :].rename(columns={"times_used":"times\nused", 
+                                                        "importance_usage":"importance\nwhen used",
+                                                        "std":"std\nwhen used",
+                                                        "importance_all_splits":"importance\nall splits",
+                                                        "std_all_splits":"std\nall splits"
+                                                        })
+
+            return dbc.Table.from_dataframe(output_df, borderless=True, size="sm", responsive=True)
 
 
         @self.app.callback(

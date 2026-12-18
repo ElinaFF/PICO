@@ -19,8 +19,8 @@ logger = init_logger()
 #   Define paths variables   #
 ##############################
 
-METADATA_PATH = "data/MTBLS7337_metadata.csv"
-DATAMATRIX_PATH = "data/MTBLS7337_4DatamatricesCombined_forML.csv"
+METADATA_PATH = "test_data/MTBLS7337_metadata_paired.csv"
+DATAMATRIX_PATH = "test_data/MTBLS7337_4DatamatricesCombined_forML_paired.csv"
 
 
 ##############################
@@ -52,44 +52,26 @@ def SPLITS_setup_classification_designs(controller):
     controller : Controller object
     """
     controller.set_id_column("Sample_Name")
-    #controller.set_target_columns(["Factor Value[Outcome]"])
-    controller.set_target_columns(["Factor Value[Disease Staging]", "Factor Value[Disease severity]", "Factor Value[Outcome]"])
-    #controller.set_target_columns(["Factor Value[Sample Type]", "Factor Value[Smoking]"])
+    controller.set_target_columns(["Factor Value[Disease Staging]"])
+    #controller.set_target_columns(["Factor Value[Disease Staging]", "Factor Value[Disease severity]", "Factor Value[Outcome]"])
 
     # Designs are defined as dict with labels as keys and classes(if multiple link with "__") as values
     # The classes should correspond to values found in the column(s) defined in controller.set_target_columns() function. 
-    #controller.add_classification_design({"0_ctrls": ["Healthy Control"], "1_acute": ["Acute"]})
-    #controller.add_classification_design({"NEG_Case_Current": ["Case__Current Smoker"], "Ctrl_Current": ["Control__Current Smoker"]})
-    #controller.add_classification_design({"NEG_Case_Former": ["Case__Former Smoker"], "Ctrl_Former": ["Control__Former Smoker"]})
-    #controller.add_classification_design({"NEG_Case_Never": ["Case__Never Smoker"], "Ctrl_Never": ["Control__Never Smoker"]})
-    controller.add_classification_design({"0_convalescence": ["convalescence__non-severe COVID-20__With Event", 
-                                                                "convalescence__non-severe COVID-20__Event-Free", 
-                                                                "convalescence__severe COVID-19__Event-Free", 
-                                                                "convalescence__recovered__Event-Free", 
-                                                                "convalescence__severe COVID-19__With Event", 
-                                                                "convalescence__recovered__With Event"], 
-                                        "1_acute": ["Acute__non-severe COVID-20__Event-Free", "Acute__severe COVID-19__Event-Free",
-                                                     "Acute__recovered__Event-Free", "Acute__recovered__With Event", 
-                                                     "Acute__non-severe COVID-20__With Event", "Acute__severe COVID-19__With Event"]})
-    #controller.add_classification_design({"0_recovered": ["convalescence__recovered__Event-Free", "convalescence__recovered__With Event", 
-    #                                                        "Acute__recovered__With Event", "Acute__recovered__Event-Free"],
-    #                                    "1_NonSevere": ["Acute__non-severe COVID-20__Event-Free", "convalescence__non-severe COVID-20__With Event", 
-    #                                                    "convalescence__non-severe COVID-20__Event-Free", "Acute__non-severe COVID-20__With Event"]})
-    #controller.add_classification_design({"0_NonSevere": ["Acute__non-severe COVID-20__Event-Free", "convalescence__non-severe COVID-20__With Event", 
-    #                                                        "convalescence__non-severe COVID-20__Event-Free", "Acute__non-severe COVID-20__With Event"],
-     #                                   "1_Severe": ["Acute__severe COVID-19__Event-Free", "convalescence__severe COVID-19__Event-Free", 
-      #                                                  "convalescence__severe COVID-19__With Event", "Acute__severe COVID-19__With Event"]})
-    #controller.add_classification_design({"0_recovered": ["convalescence__recovered__Event-Free", "convalescence__recovered__With Event", 
-    #                                                        "Acute__recovered__Event-Free", "Acute__recovered__With Event"], 
-    #                                    "1_Severe_EventFree": ["Acute__severe COVID-19__Event-Free", "convalescence__severe COVID-19__Event-Free"]})
-    #controller.add_classification_design({"0_NonSevere_WithEvent": ["convalescence__non-severe COVID-20__With Event", "Acute__non-severe COVID-20__With Event"],
-    #                                    "1_Severe_WithEvent": ["convalescence__severe COVID-19__With Event", "Acute__severe COVID-19__With Event"]})
-    #controller.add_classification_design({"0_Severe_EventFree": ["Acute__severe COVID-19__Event-Free", "convalescence__severe COVID-19__Event-Free"],
-     #                                   "1_Severe_WithEvent": ["convalescence__severe COVID-19__With Event", "Acute__severe COVID-19__With Event"]})
-    #controller.add_classification_design({"0_Controls": ["Healthy Control__Healthy Control__"],
-    #                                    "1_recovered_EventFree": ["convalescence__recovered__Event-Free", "Acute__recovered__Event-Free"]})
-    #controller.add_classification_design({"Event-Free": ["Event-Free"],
-    #                                    "With_Event": ["With Event"]})
+    
+    controller.add_classification_design({"0_convalescence": ["convalescence"],
+                                          "1_acute": ["Acute"]})
+
+
+    #controller.add_classification_design({"0_convalescence": ["convalescence__non-severe COVID-20__With Event", 
+    #                                                            "convalescence__non-severe COVID-20__Event-Free", 
+    #                                                            "convalescence__severe COVID-19__Event-Free", 
+    #                                                            "convalescence__recovered__Event-Free", 
+    #                                                            "convalescence__severe COVID-19__With Event", 
+    #                                                            "convalescence__recovered__With Event"], 
+    #                                    "1_acute": ["Acute__non-severe COVID-20__Event-Free", "Acute__severe COVID-19__Event-Free",
+    #                                                 "Acute__recovered__Event-Free", "Acute__recovered__With Event", 
+    #                                                 "Acute__non-severe COVID-20__With Event", "Acute__severe COVID-19__With Event"]})
+    
 
 
 def SPLITS_setup_splits_and_balancing(controller, proportion_splits, nbr_splits=None, split_from_seed=None):
@@ -100,20 +82,15 @@ def SPLITS_setup_splits_and_balancing(controller, proportion_splits, nbr_splits=
     split_from_seed : setting a seed to run only one split with this particular seed
     """
     controller.set_train_test_proportion(proportion_splits)
-    #controller.set_pairing_group_column("SUPP_subject_id")
+    controller.set_pairing_group_column("SUPP_subject_id")
 
     # The balance correction is specific to a design, refer to a design by its name (LABEL1_vs_LABEL2)
     # Choosing balance correction value : see documentation for explanation
-    #controller.set_balance_correction_for_experiment("Event-Free_vs_With_Event", 15)
-    controller.set_balance_correction_for_experiment("0_convalescence_vs_1_acute", 0)
-    #controller.set_balance_correction_for_experiment("0_recovered_vs_1_NonSevere", 0)
-    #controller.set_balance_correction_for_experiment("0_NonSevere_vs_1_Severe", 6)
-    #controller.set_balance_correction_for_experiment("0_recovered_vs_1_Severe_EventFree", 0)
-    #controller.set_balance_correction_for_experiment("0_NonSevere_WithEvent_vs_1_Severe_WithEvent", 10)
-    #controller.set_balance_correction_for_experiment("0_Severe_EventFree_vs_1_Severe_WithEvent", 2)
-    #controller.set_balance_correction_for_experiment("0_Controls_vs_1_recovered_EventFree", 6)
     
-
+    controller.set_balance_correction_for_experiment("0_convalescence_vs_1_acute", 0)
+    controller.set_use_class_weight_for_experiment("0_convalescence_vs_1_acute", False)
+    
+  
     if nbr_splits is not None and split_from_seed is not None:
         print("There is two competing arguments to define the number of splits to use. Choose only nbr_splits or split_from_seed.")
     elif nbr_splits is not None:
@@ -186,10 +163,11 @@ def run_an_experiment(nbr_splits):
 @log_exceptions(logger)
 def main():
 
+    run_an_experiment(2)
     #run_an_experiment(1)
     #run_an_experiment(10)
     #run_an_experiment(20)
-    run_an_experiment(30)
+    #run_an_experiment(30)
     #run_an_experiment(40)
     #run_an_experiment(50)
     #run_an_experiment(100)
